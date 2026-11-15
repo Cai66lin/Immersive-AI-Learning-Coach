@@ -1,0 +1,4 @@
+# 独立学习Agent的固定直接依赖；须与原完整运行清单合并验证后安装。
+langchain[mcp]==1.4.9
+fastmcp==4.1.6
+langgraph==1.2.16

@@ -1,0 +1,13 @@
+{
+  "dependencies": ["."],
+  "graphs": {"learning": "learning_agent_entry:graph"},
+  "http": {"app": "learning_agent_entry:app"},
+  "env": {
+    "BILINOTE_PROFILE": "production",
+    "LANGSMITH_TRACING": "false",
+    "ANONYMIZED_TELEMETRY": "false",
+    "DO_NOT_TRACK": "1",
+    "HF_HUB_OFFLINE": "1",
+    "LANGGRAPH_DISABLE_FILE_PERSISTENCE": "false"
+  }
+}

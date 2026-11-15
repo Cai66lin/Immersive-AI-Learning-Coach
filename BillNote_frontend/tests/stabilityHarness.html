@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="connect-src 'self' ws://127.0.0.1:3016; img-src 'self' data:"
+    />
+    <title>首批稳定性隔离验收</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./stabilityHarness.tsx"></script>
+  </body>
+</html>

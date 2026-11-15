@@ -1,0 +1,47 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const source = name => fs.readFileSync(path.join(__dirname, '../src', name), 'utf8')
+
+test('项目入口限定回收，生产旧删除语义保持，批量使用同一协调器', () => {
+  const store = source('store/taskStore/index.ts')
+  assert.match(store, /if \(isProjectDesktop \|\| isNoteRepository\) \{[^]*?recycleTasks/)
+  assert.match(store, /await delete_task/)
+  const actions = source('pages/HomePage/hooks/useHistoryTaskActions.tsx')
+  assert.match(actions, /\(isProjectDesktop \|\| isNoteRepository\) && operation.action === 'cancel'/)
+  assert.match(actions, /recycleTasks/)
+  assert.match(actions, /operation.action === 'cancel' && !projectTrash/)
+  assert.match(actions, /filter\(target => target.issue\)/)
+})
+
+test('回收入口按需打开，不新增常驻面板或独立Demo', () => {
+  const history = source('pages/HomePage/components/History.tsx')
+  assert.match(history, /isProjectDesktop && <TaskTrashPanel open=\{trashOpen\}/)
+  const panel = source('pages/HomePage/components/TaskTrashPanel.tsx')
+  assert.match(panel, /Modal title="回收站" open=\{open\}/)
+  assert.match(panel, /永久清空/)
+  assert.match(panel, /未分组/)
+  assert.match(panel, /新建分组/)
+  assert.match(panel, /逻辑大小统计/)
+})
+
+test('退出等待回收保存，时限保持9.5秒，不把维护失败当静默保存成功', () => {
+  const close = source('components/DesktopCloseGuard.tsx')
+  assert.ok(close.indexOf('await flushTaskTrash()') < close.indexOf("await invoke('desktop_prepare_close'"))
+  assert.match(close, /9500/)
+  assert.match(close, /setTaskTrashClosing\(false\)/)
+  const coordinator = source('components/TaskTrashCoordinator.tsx')
+  assert.match(coordinator, /60000/)
+  assert.match(coordinator, /visibilityState === 'hidden'/)
+})
+
+test('固定项目入口先登记唯一尝试，不继续新增历史编号', () => {
+  const script = fs.readFileSync(path.join(__dirname, '../../tools/project-desktop.ps1'), 'utf8')
+  assert.doesNotMatch(script, /OutputSubdirectory|BuildSequence|ui-empty-before-003/)
+  assert.match(script, /build-started\.json/)
+  assert.match(script, /artifacts\/project-desktop\/BiliNoteProject\.exe/)
+  assert.ok(script.indexOf('Write-ProjectRecord $started') < script.indexOf("& $node 'node_modules/@tauri-apps/cli/tauri.js' build"))
+  assert.match(script, /--no-bundle -- --locked --offline/)
+  assert.match(script, /CARGO_BUILD_JOBS='1'/)
+})

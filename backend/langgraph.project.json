@@ -1,0 +1,6 @@
+{
+  "dependencies": ["."],
+  "graphs": {"learning": "learning_agent_entry:graph"},
+  "http": {"app": "learning_agent_entry:app"},
+  "env": {}
+}

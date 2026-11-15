@@ -1,0 +1,14 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "BiliNoteProject",
+  "identifier": "com.jefferyhuang.bilinote.project",
+  "build": {
+    "frontendDist": "../dist-project",
+    "devUrl": "http://127.0.0.1:3015",
+    "beforeDevCommand": "node node_modules/vite/bin/vite.js --config vite.project.config.ts",
+    "beforeBuildCommand": "node node_modules/vite/bin/vite.js build --config vite.project.config.ts",
+    "features": ["project-desktop"]
+  },
+  "app": { "windows": [{ "label": "main", "title": "BiliNote · 项目调试版", "width": 1600, "height": 1000, "create": false, "resizable": true, "devtools": true }] },
+  "bundle": { "active": false, "externalBin": [], "resources": [] }
+}

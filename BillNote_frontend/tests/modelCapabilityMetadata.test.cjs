@@ -1,0 +1,31 @@
+const test = require('node:test'), assert = require('node:assert/strict')
+const { fixture, result, deferred } = require('./helpers/modelCapabilityMetadata.cjs')
+test('加载预算不改模型选择；在途同模型合并且不发模型测试', async () => {
+  const gate = deferred(), f = fixture({ refresh: () => gate.promise })
+  f.store.setState({ selectedModel: '已明确选择' })
+  const one = f.store.getState().loadRuntime(1), two = f.store.getState().loadRuntime(1)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(f.store.getState().runtimeById[1].runtime_profile.runtime.request_output_tokens, 8192)
+  gate.resolve(result(1, 8192, false)); await Promise.all([one, two])
+  assert.deepEqual(f.calls, [['local', 1], ['metadata', 1, false]])
+  assert.equal(f.store.getState().selectedModel, '已明确选择')
+})
+test('晚到旧模型资料只写自己的ID，不覆盖新模型预算', async () => {
+  const gate = deferred(), f = fixture({ refresh: id => id === 1 ? gate.promise : result(id, 4096, false) })
+  const old = f.store.getState().loadRuntime(1)
+  await f.store.getState().loadRuntime(2)
+  gate.resolve(result(1, 8192, false)); await old
+  assert.equal(f.store.getState().runtimeById[2].runtime_profile.runtime.request_output_tokens, 4096)
+})
+test('有效缓存不查供应商，明确刷新仅一次；失败保留预算和选择', async () => {
+  const f = fixture({ local: id => result(id, 8192, false), refresh: () => { throw Error('合成失败') } })
+  await f.store.getState().loadRuntime(1)
+  assert.deepEqual(f.calls, [['local', 1]])
+  await f.store.getState().loadRuntime(1, true)
+  assert.equal(f.calls.filter(row => row[0] === 'metadata').length, 1)
+  assert.equal(f.store.getState().runtimeById[1].runtime_profile.runtime.request_output_tokens, 8192)
+  assert.match(f.store.getState().runtimeErrors[1], /原选择/)
+})
+test('生产模式不触发新元数据请求', async () => {
+  const f = fixture({ project: false }); await f.store.getState().loadRuntime(1, true); assert.deepEqual(f.calls, [])
+})
